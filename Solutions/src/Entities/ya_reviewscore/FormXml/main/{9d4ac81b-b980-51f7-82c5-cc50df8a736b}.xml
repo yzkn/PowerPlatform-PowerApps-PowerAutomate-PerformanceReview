@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{9d4ac81b-b980-51f7-82c5-cc50df8a736b}</formid>
+    <IntroducedVersion>1.1.0.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs><tab verticallayout="true" id="{46c1642f-89b9-5b1f-84b1-204de7f7d989}" IsUserDefined="1"><labels><label description="全般" languagecode="1041" /></labels>
+        <columns><column width="100%"><sections><section showlabel="true" showbar="false" IsUserDefined="0" id="{8fdd4547-6e8d-5fb3-9664-33fbcba36372}" name="General"><labels><label description="全般" languagecode="1041" /></labels>
+        <rows>
+<row><cell id="{772b3463-2a7b-527f-9186-dc792757801c}"><labels><label description="Name" languagecode="1041" /></labels><control id="ya_name" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="ya_name" disabled="true" /></cell></row>
+<row><cell id="{3e1190e1-d61b-5248-9776-0b71082a113d}"><labels><label description="Review" languagecode="1041" /></labels><control id="ya_review" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ya_review" disabled="true" /></cell></row>
+<row><cell id="{4cbe60eb-82b7-5ba7-be12-5f023ce1d911}"><labels><label description="ReviewItem" languagecode="1041" /></labels><control id="ya_reviewitem" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ya_reviewitem" disabled="true" /></cell></row>
+<row><cell id="{eeb315d8-39b3-5f24-af8b-3390198cf9b0}"><labels><label description="Point" languagecode="1041" /></labels><control id="ya_point" classid="{C6D124CA-7EDA-4A60-AEA9-7FB8D318B68F}" datafieldname="ya_point" /></cell></row>
+</rows></section></sections></column></columns></tab></tabs>
+      <DisplayConditions Order="0" FallbackForm="true"><Everyone /></DisplayConditions>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames><LocalizedName description="情報" languagecode="1041" /></LocalizedNames>
+  </systemform>
+</forms>

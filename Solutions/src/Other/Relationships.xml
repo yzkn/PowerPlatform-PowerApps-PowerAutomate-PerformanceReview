@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<EntityRelationships xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <EntityRelationship Name="business_unit_ya_review" />
+  <EntityRelationship Name="lk_ya_review_createdby" />
+  <EntityRelationship Name="lk_ya_review_modifiedby" />
+  <EntityRelationship Name="owner_ya_review" />
+  <EntityRelationship Name="team_ya_review" />
+  <EntityRelationship Name="user_ya_review" />
+  <EntityRelationship Name="ya_Review_Employee_SystemUser" />
+  <EntityRelationship Name="ya_Review_Reviewer_SystemUser" />
+  <EntityRelationship Name="ya_reviewscore_ya_Review_ya_review" />
+  <EntityRelationship Name="ya_reviewscore_ya_ReviewItem_ya_reviewitem" />
+</EntityRelationships>

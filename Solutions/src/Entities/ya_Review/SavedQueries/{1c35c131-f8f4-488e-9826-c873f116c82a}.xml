@@ -1,0 +1,64 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>1</isdefault>
+    <savedqueryid>{1c35c131-f8f4-488e-9826-c873f116c82a}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="ya_id" select="1" icon="1" preview="1">
+        <row name="result" id="ya_reviewid">
+          <cell name="ya_employee" width="100" />
+          <cell name="ya_period" width="100" />
+          <cell name="ya_attendanceandtimekeeping" width="100" />
+          <cell name="ya_creativityandinnovation" width="100" />
+          <cell name="ya_problemsolvingandresourcefulness" width="100" />
+          <cell name="ya_communicationskills" width="100" />
+          <cell name="ya_interpersonalskills" width="100" />
+          <cell name="ya_customerexperience" width="100" />
+          <cell name="ya_workethic" width="100" />
+          <cell name="ya_productivity" width="100" />
+          <cell name="ya_accountability" width="100" />
+          <cell name="ya_improvementsandachievements" width="100" />
+          <cell name="ya_score" width="100" />
+          <cell name="ya_summary" width="100" />
+          <cell name="ya_recommendation" width="100" />
+          <cell name="ya_reviewer" width="100" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>0</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="ya_review">
+          <attribute name="ya_reviewid" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="0" />
+          </filter>
+          <attribute name="ya_employee" />
+          <attribute name="ya_period" />
+          <attribute name="ya_attendanceandtimekeeping" />
+          <attribute name="ya_creativityandinnovation" />
+          <attribute name="ya_problemsolvingandresourcefulness" />
+          <attribute name="ya_communicationskills" />
+          <attribute name="ya_interpersonalskills" />
+          <attribute name="ya_customerexperience" />
+          <attribute name="ya_workethic" />
+          <attribute name="ya_productivity" />
+          <attribute name="ya_accountability" />
+          <attribute name="ya_improvementsandachievements" />
+          <attribute name="ya_score" />
+          <attribute name="ya_summary" />
+          <attribute name="ya_recommendation" />
+          <attribute name="ya_reviewer" />
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="アクティブなReviews" languagecode="1041" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>
