@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{245cf62c-142f-5ce4-b504-22cbd9d37873}</formid>
+    <IntroducedVersion>1.1.0.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs><tab verticallayout="true" id="{c4624fca-837f-5f33-9ca4-8d048af64c71}" IsUserDefined="1"><labels><label description="全般" languagecode="1041" /></labels>
+        <columns><column width="100%"><sections><section showlabel="true" showbar="false" IsUserDefined="0" id="{3739f3a5-71d3-5874-ac2e-bfc15c9f6ae7}" name="General"><labels><label description="全般" languagecode="1041" /></labels>
+        <rows>
+<row><cell id="{df6b2c66-9805-5ff6-997c-6dbf7efe8b61}"><labels><label description="Name" languagecode="1041" /></labels><control id="ya_name" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="ya_name" /></cell></row>
+<row><cell id="{8d5ad746-fc1b-5a37-b8cb-fa4cc601ba3e}"><labels><label description="Order" languagecode="1041" /></labels><control id="ya_order" classid="{C6D124CA-7EDA-4A60-AEA9-7FB8D318B68F}" datafieldname="ya_order" /></cell></row>
+<row><cell id="{ad871fad-3083-5542-a8a1-338b52876ae1}"><labels><label description="Description" languagecode="1041" /></labels><control id="ya_description" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="ya_description" /></cell></row>
+<row><cell id="{72280f23-969b-5b69-a97f-40da5d9b159a}"><labels><label description="SourceColumn" languagecode="1041" /></labels><control id="ya_sourcecolumn" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="ya_sourcecolumn" /></cell></row>
+</rows></section></sections></column></columns></tab></tabs>
+      <DisplayConditions Order="0" FallbackForm="true"><Everyone /></DisplayConditions>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames><LocalizedName description="情報" languagecode="1041" /></LocalizedNames>
+  </systemform>
+</forms>

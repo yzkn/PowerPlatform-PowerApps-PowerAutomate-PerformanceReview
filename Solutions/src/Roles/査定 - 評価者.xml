@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Role id="{f289382b-1b77-5751-aac9-9ed3561f2bc9}" name="査定 - 評価者" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <IsCustomizable>1</IsCustomizable>
+  <IsAutoAssigned>0</IsAutoAssigned>
+  <RolePrivileges>
+    <RolePrivilege name="prvAppendToya_Review" level="Basic" />
+    <RolePrivilege name="prvAppendya_Review" level="Basic" />
+    <RolePrivilege name="prvReadya_Review" level="Basic" />
+    <RolePrivilege name="prvReadya_reviewitem" level="Global" />
+    <RolePrivilege name="prvReadya_reviewscore" level="Basic" />
+    <RolePrivilege name="prvWriteya_Review" level="Basic" />
+    <RolePrivilege name="prvWriteya_reviewscore" level="Basic" />
+  </RolePrivileges>
+</Role>

@@ -1,0 +1,11 @@
+﻿Name,Order,SourceColumn
+AttendanceAndTimekeeping,10,ya_attendanceandtimekeeping
+CreativityAndInnovation,20,ya_creativityandinnovation
+ProblemSolvingAndResourcefulness,30,ya_problemsolvingandresourcefulness
+CommunicationSkills,40,ya_communicationskills
+InterpersonalSkills,50,ya_interpersonalskills
+CustomerExperience,60,ya_customerexperience
+WorkEthic,70,ya_workethic
+Productivity,80,ya_productivity
+Accountability,90,ya_accountability
+ImprovementsAndAchievements,100,ya_improvementsandachievements

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Role id="{7b2ea2f1-e846-5495-ab86-2dcf7ed8a1c8}" name="査定 - 本人" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <IsCustomizable>1</IsCustomizable>
+  <IsAutoAssigned>0</IsAutoAssigned>
+  <RolePrivileges>
+    <RolePrivilege name="prvReadya_reviewitem" level="Global" />
+    <RolePrivilege name="prvReadya_Review" level="Basic" />
+    <RolePrivilege name="prvReadya_reviewscore" level="Basic" />
+  </RolePrivileges>
+</Role>

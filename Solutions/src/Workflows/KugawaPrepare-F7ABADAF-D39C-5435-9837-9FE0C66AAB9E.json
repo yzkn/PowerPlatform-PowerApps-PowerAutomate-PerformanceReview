@@ -1,0 +1,395 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "ya_kugawa_dataverse"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "査定が作成または変更されたとき": {
+          "type": "OpenApiConnectionWebhook",
+          "runtimeConfiguration": {
+            "concurrency": {
+              "runs": 1
+            }
+          },
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "subscriptionRequest/message": 4,
+              "subscriptionRequest/entityname": "ya_review",
+              "subscriptionRequest/scope": 4,
+              "subscriptionRequest/filteringattributes": "ya_employee,ya_reviewer,ya_reviewstatus,statecode"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      },
+      "actions": {
+        "査定の準備と共有の処理": {
+          "runAfter": {},
+          "type": "Scope",
+          "actions": {
+            "下書きのとき": {
+              "runAfter": {},
+              "type": "If",
+              "expression": {
+                "not": {
+                  "equals": [
+                    "@triggerOutputs()?['body/ya_reviewstatus']",
+                    100000001
+                  ]
+                }
+              },
+              "actions": {
+                "有効な評価の項目": {
+                  "runAfter": {},
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "ListRecords",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "ya_reviewitems",
+                      "$select": "ya_reviewitemid,ya_name,ya_order,ya_sourcecolumn",
+                      "$filter": "statecode eq 0",
+                      "$orderby": "ya_order asc"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                },
+                "作成済みの明細": {
+                  "runAfter": {
+                    "有効な評価の項目": [
+                      "Succeeded"
+                    ]
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "ListRecords",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "ya_reviewscores",
+                      "$select": "_ya_reviewitem_value",
+                      "$filter": "_ya_review_value eq @{triggerOutputs()?['body/ya_reviewid']}"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                },
+                "作成済みの項目の_ID": {
+                  "runAfter": {
+                    "作成済みの明細": [
+                      "Succeeded"
+                    ]
+                  },
+                  "type": "Select",
+                  "inputs": {
+                    "from": "@outputs('作成済みの明細')?['body/value']",
+                    "select": "@item()?['_ya_reviewitem_value']"
+                  }
+                },
+                "明細がない項目": {
+                  "runAfter": {
+                    "作成済みの項目の_ID": [
+                      "Succeeded"
+                    ]
+                  },
+                  "type": "Query",
+                  "inputs": {
+                    "from": "@outputs('有効な評価の項目')?['body/value']",
+                    "where": "@not(contains(body('作成済みの項目の_ID'),item()?['ya_reviewitemid']))"
+                  }
+                },
+                "明細を作成する": {
+                  "runAfter": {
+                    "明細がない項目": [
+                      "Succeeded"
+                    ]
+                  },
+                  "type": "Foreach",
+                  "foreach": "@body('明細がない項目')",
+                  "runtimeConfiguration": {
+                    "concurrency": {
+                      "repetitions": 1
+                    }
+                  },
+                  "actions": {
+                    "明細": {
+                      "runAfter": {},
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_commondataserviceforapps",
+                          "operationId": "CreateRecord",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                        },
+                        "parameters": {
+                          "entityName": "ya_reviewscores",
+                          "item/ya_name": "@items('明細を作成する')?['ya_name']",
+                          "item/ya_order": "@items('明細を作成する')?['ya_order']",
+                          "item/ya_Review@odata.bind": "ya_reviews(@{triggerOutputs()?['body/ya_reviewid']})",
+                          "item/ya_ReviewItem@odata.bind": "ya_reviewitems(@{items('明細を作成する')?['ya_reviewitemid']})",
+                          "item/ya_point": "@if(empty(items('明細を作成する')?['ya_sourcecolumn']),null,triggerBody()?[coalesce(items('明細を作成する')?['ya_sourcecolumn'],'ya_id')])"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      }
+                    }
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              }
+            },
+            "現在の共有": {
+              "runAfter": {
+                "下書きのとき": [
+                  "Succeeded"
+                ]
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "principalobjectaccessset",
+                  "$select": "principalid,principaltypecode",
+                  "$filter": "objectid eq @{triggerOutputs()?['body/ya_reviewid']} and accessrightsmask ne 0"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "共有を取り消す": {
+              "runAfter": {
+                "現在の共有": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Foreach",
+              "foreach": "@outputs('現在の共有')?['body/value']",
+              "runtimeConfiguration": {
+                "concurrency": {
+                  "repetitions": 1
+                }
+              },
+              "actions": {
+                "取り消す": {
+                  "runAfter": {},
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "PerformUnboundAction",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "actionName": "RevokeAccess",
+                      "item/Target": "ya_reviews(@{triggerOutputs()?['body/ya_reviewid']})",
+                      "item/Revokee": "@{if(equals(items('共有を取り消す')?['principaltypecode'],'team'),'teams','systemusers')}(@{items('共有を取り消す')?['principalid']})"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              }
+            },
+            "確定していて本人の指定があるとき": {
+              "runAfter": {
+                "共有を取り消す": [
+                  "Succeeded"
+                ]
+              },
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@triggerOutputs()?['body/ya_reviewstatus']",
+                      100000001
+                    ]
+                  },
+                  {
+                    "not": {
+                      "equals": [
+                        "@empty(triggerOutputs()?['body/_ya_employee_value'])",
+                        true
+                      ]
+                    }
+                  }
+                ]
+              },
+              "actions": {
+                "本人に閲覧を許可する": {
+                  "runAfter": {},
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "PerformUnboundAction",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "actionName": "GrantAccess",
+                      "item/Target": "ya_reviews(@{triggerOutputs()?['body/ya_reviewid']})",
+                      "item/PrincipalAccess": {
+                        "AccessMask": "ReadAccess",
+                        "Principal": {
+                          "@{string('@odata.type')}": "Microsoft.Dynamics.CRM.systemuser",
+                          "systemuserid": "@{triggerOutputs()?['body/_ya_employee_value']}"
+                        }
+                      }
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              }
+            },
+            "評価者の指定があるとき": {
+              "runAfter": {
+                "確定していて本人の指定があるとき": [
+                  "Succeeded"
+                ]
+              },
+              "type": "If",
+              "expression": {
+                "not": {
+                  "equals": [
+                    "@empty(triggerOutputs()?['body/_ya_reviewer_value'])",
+                    true
+                  ]
+                }
+              },
+              "actions": {
+                "評価者に許可する": {
+                  "runAfter": {},
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "PerformUnboundAction",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "actionName": "GrantAccess",
+                      "item/Target": "ya_reviews(@{triggerOutputs()?['body/ya_reviewid']})",
+                      "item/PrincipalAccess": {
+                        "AccessMask": "@{if(equals(triggerOutputs()?['body/ya_reviewstatus'],100000001),'ReadAccess','ReadAccess,WriteAccess,AppendAccess,AppendToAccess')}",
+                        "Principal": {
+                          "@{string('@odata.type')}": "Microsoft.Dynamics.CRM.systemuser",
+                          "systemuserid": "@{triggerOutputs()?['body/_ya_reviewer_value']}"
+                        }
+                      }
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              }
+            },
+            "結果を記録する": {
+              "runAfter": {
+                "評価者の指定があるとき": [
+                  "Succeeded"
+                ]
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "UpdateOnlyRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "ya_reviews",
+                  "recordId": "@triggerOutputs()?['body/ya_reviewid']",
+                  "item/ya_accessresult": "@{if(equals(triggerOutputs()?['body/ya_reviewstatus'],100000001),'本人と評価者は閲覧できる','評価者は編集できる。本人は閲覧できない')} (@{convertTimeZone(utcNow(),'UTC','Tokyo Standard Time','yyyy/MM/dd HH:mm')})"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            }
+          }
+        },
+        "失敗したときの処理": {
+          "runAfter": {
+            "査定の準備と共有の処理": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "type": "Scope",
+          "actions": {
+            "失敗を記録する": {
+              "runAfter": {},
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "UpdateOnlyRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "ya_reviews",
+                  "recordId": "@triggerOutputs()?['body/ya_reviewid']",
+                  "item/ya_accessresult": "失敗: フロー「査定の準備と共有」の実行履歴を確認してください (@{convertTimeZone(utcNow(),'UTC','Tokyo Standard Time','yyyy/MM/dd HH:mm')})"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "失敗で終了する": {
+              "runAfter": {
+                "失敗を記録する": [
+                  "Succeeded",
+                  "Failed",
+                  "TimedOut"
+                ]
+              },
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "message": "査定の準備または共有に失敗しました"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "schemaVersion": "1.0.0.0"
+}
